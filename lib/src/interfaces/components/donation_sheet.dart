@@ -98,6 +98,10 @@ class _DonationSheetState extends ConsumerState<DonationSheet> {
 
   RazorpayService get _razorpay => ref.read(razorpayServiceProvider);
 
+  void _dismissKeyboard() {
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
   @override
   void dispose() {
     _amountController.dispose();
@@ -121,6 +125,7 @@ class _DonationSheetState extends ConsumerState<DonationSheet> {
 
   void _onPresetSelected(int index, int amount) {
     HapticHelper.impact(HapticImpact.light);
+    _dismissKeyboard();
     setState(() {
       _selectedPresetIndex = index;
       _amountController.text = amount.toString();
@@ -167,13 +172,16 @@ class _DonationSheetState extends ConsumerState<DonationSheet> {
   }
 
   Future<void> _handlePayment() async {
+    _dismissKeyboard();
     if (!_hasValidAmount) return;
 
     final razorpayEnabled = await ref
         .read(secureStorageServiceProvider)
         .getRazorpayEnabled();
     if (!razorpayEnabled) {
-      _showError('Online payments are temporarily unavailable. Please try again later.');
+      _showError(
+        'Online payments are temporarily unavailable. Please try again later.',
+      );
       return;
     }
 
@@ -378,8 +386,9 @@ class _DonationSheetState extends ConsumerState<DonationSheet> {
     Navigator.of(context).pop();
 
     final donation = verify.data!;
-    final resolvedDonationId =
-        donation.id.isNotEmpty ? donation.id : donationId;
+    final resolvedDonationId = donation.id.isNotEmpty
+        ? donation.id
+        : donationId;
     NavigationService().pushNamed(
       'DonationSuccess',
       arguments: {
@@ -503,9 +512,7 @@ class _DonationSheetState extends ConsumerState<DonationSheet> {
     final raised = campaign?.collectedAmount ?? widget.raised;
     final goal = campaign?.targetAmount ?? widget.goal;
     final hasTarget = goal != null && goal > 0;
-    final progress = hasTarget
-        ? (raised ?? 0) / goal
-        : 0.0;
+    final progress = hasTarget ? (raised ?? 0) / goal : 0.0;
     final clampedProgress = progress.clamp(0.0, 1.0);
 
     final fieldBorder = OutlineInputBorder(
@@ -517,329 +524,345 @@ class _DonationSheetState extends ConsumerState<DonationSheet> {
       borderSide: const BorderSide(color: kPrimaryColor, width: 1.5),
     );
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: PopScope(
-        canPop: !_isProcessing,
-        child: Container(
-        decoration: const BoxDecoration(
-          color: kWhite,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        padding: const EdgeInsets.fromLTRB(
-          kScreenPaddingH,
-          12,
-          kScreenPaddingH,
-          24,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: kStrokeColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              if (categoryLabel != null && categoryLabel.isNotEmpty) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kChipGreyBg,
-                      borderRadius: BorderRadius.circular(kCardRadiusXs),
-                    ),
-                    child: Text(
-                      categoryLabel,
-                      style: kCaption10M.copyWith(color: kTextColor),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (hasTarget) ...[
-                Text(
-                  widget.isAutopay ? 'Set up Autopay' : title,
-                  style: kSectionTitle19SB,
-                ),
-                const SizedBox(height: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(1),
-                  child: LinearProgressIndicator(
-                    value: clampedProgress.toDouble(),
-                    minHeight: 4,
-                    backgroundColor: kGreyLight.withValues(alpha: 0.45),
-                    color: kPrimaryColor,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: formatRupee(raised ?? 0),
-                        style: kBodyTitleSB,
-                      ),
-                      TextSpan(
-                        text: ' / of ${formatRupee(goal)}',
-                        style: kCaption12R.copyWith(
-                          color: kSecondaryTextColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ] else if (campaignId != null && campaignId.isNotEmpty) ...[
-                Text(
-                  widget.isAutopay ? 'Set up Autopay' : title,
-                  style: kSectionTitle19SB,
-                ),
-              ] else ...[
-                Row(
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
+    return GestureDetector(
+      onTap: _dismissKeyboard,
+      behavior: HitTestBehavior.translucent,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: PopScope(
+          canPop: !_isProcessing,
+          child: Container(
+            decoration: const BoxDecoration(
+              color: kWhite,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            padding: const EdgeInsets.fromLTRB(
+              kScreenPaddingH,
+              12,
+              kScreenPaddingH,
+              24,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
                       decoration: BoxDecoration(
-                        color: widget.iconBgColor,
-                        borderRadius: BorderRadius.circular(12),
+                        color: kStrokeColor,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      child: Center(
-                        child: Icon(
-                          widget.icon,
-                          color: widget.iconColor,
-                          size: 24,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (categoryLabel != null && categoryLabel.isNotEmpty) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kChipGreyBg,
+                          borderRadius: BorderRadius.circular(kCardRadiusXs),
+                        ),
+                        child: Text(
+                          categoryLabel,
+                          style: kCaption10M.copyWith(color: kTextColor),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        widget.isAutopay ? 'Set up Autopay' : title,
-                        style: kSectionTitle19SB,
-                      ),
-                    ),
+                    const SizedBox(height: 12),
                   ],
-                ),
-              ],
-              const SizedBox(height: 16),
-              const Divider(color: kLineGrey, height: 1),
-              const SizedBox(height: 20),
-              Text('Select amount', style: kBodyTitleSB),
-              const SizedBox(height: 16),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _presetAmounts.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 2.1,
-                ),
-                itemBuilder: (context, index) {
-                  final amount = _presetAmounts[index];
-                  final isSelected = _selectedPresetIndex == index;
-                  final isPopular = amount == 500;
-
-                  final chipWidget = Container(
-                    decoration: BoxDecoration(
-                      color: isSelected ? kLightGreen : kChipGreyBg,
-                      border: Border.all(
-                        color: isSelected ? kPrimaryColor : Colors.transparent,
-                        width: 1.5,
-                      ),
-                      borderRadius: BorderRadius.circular(kCardRadiusMd),
+                  if (hasTarget) ...[
+                    Text(
+                      widget.isAutopay ? 'Set up Autopay' : title,
+                      style: kSectionTitle19SB,
                     ),
-                    child: InkWell(
-                      onTap: () => _onPresetSelected(index, amount),
-                      borderRadius: BorderRadius.circular(kCardRadiusMd),
-                      child: Center(
-                        child: Text(
-                          _formatPreset(amount),
-                          style: kStyle(
-                            isSelected ? kSemiBold : kMedium,
-                            15,
-                            color: isSelected ? kPrimaryColor : kTextColor,
+                    const SizedBox(height: 14),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(1),
+                      child: LinearProgressIndicator(
+                        value: clampedProgress.toDouble(),
+                        minHeight: 4,
+                        backgroundColor: kGreyLight.withValues(alpha: 0.45),
+                        color: kPrimaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: formatRupee(raised ?? 0),
+                            style: kBodyTitleSB,
+                          ),
+                          TextSpan(
+                            text: ' / of ${formatRupee(goal)}',
+                            style: kCaption12R.copyWith(
+                              color: kSecondaryTextColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else if (campaignId != null && campaignId.isNotEmpty) ...[
+                    Text(
+                      widget.isAutopay ? 'Set up Autopay' : title,
+                      style: kSectionTitle19SB,
+                    ),
+                  ] else ...[
+                    Row(
+                      children: [
+                        Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: widget.iconBgColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              widget.icon,
+                              color: widget.iconColor,
+                              size: 24,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
-
-                  if (isPopular) {
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(child: chipWidget),
-                        Positioned(
-                          top: -8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: kSecondaryColor,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'Popular',
-                              style: kCaption8SB.copyWith(color: kWhite),
-                            ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            widget.isAutopay ? 'Set up Autopay' : title,
+                            style: kSectionTitle19SB,
                           ),
                         ),
                       ],
-                    );
-                  }
-
-                  return chipWidget;
-                },
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'or enter custom amount',
-                style: kCaption12R.copyWith(color: kMutedText),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _amountController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: _onCustomAmountChanged,
-                style: kBodyTitleM,
-                decoration: InputDecoration(
-                  hintText: '₹ Enter amount',
-                  hintStyle: kBodyTitleR.copyWith(color: kSecondaryTextColor),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 16,
-                  ),
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
-                  focusedBorder: fieldFocused,
-                ),
-              ),
-              if (widget.isAutopay) ...[
-                const SizedBox(height: 20),
-                Text('Billing period', style: kBodyTitleSB),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _periods.map((period) {
-                    final selected = _selectedPeriod == period;
-                    final label = switch (period) {
-                      'weekly' => 'Weekly',
-                      'monthly' => 'Monthly',
-                      'yearly' => 'Yearly',
-                      _ => period[0].toUpperCase() + period.substring(1),
-                    };
-                    return ChoiceChip(
-                      label: Text(label),
-                      selected: selected,
-                      onSelected: (_) {
-                        HapticHelper.impact(HapticImpact.light);
-                        setState(() => _selectedPeriod = period);
-                      },
-                      selectedColor: kLightGreen,
-                      backgroundColor: kChipGreyBg,
-                      labelStyle: kCaption12M.copyWith(
-                        color: selected ? kPrimaryColor : kTextColor,
-                      ),
-                      side: BorderSide(
-                        color: selected ? kPrimaryColor : kCardBorder,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(kCardRadiusSm),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: 'Add a message ', style: kBodyTitleSB),
-                    TextSpan(
-                      text: '(optional)',
-                      style: kCaption12R.copyWith(color: kSecondaryTextColor),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _messageController,
-                maxLines: 3,
-                minLines: 3,
-                style: kBodyTitleM,
-                decoration: InputDecoration(
-                  hintText: 'Enter message',
-                  hintStyle: kBodyTitleR.copyWith(color: kSecondaryTextColor),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 12,
-                    horizontal: 16,
-                  ),
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
-                  focusedBorder: fieldFocused,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: (_hasValidAmount && !_isProcessing)
-                      ? _handlePayment
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimaryColor,
-                    disabledBackgroundColor: kChipGreyBg,
-                    foregroundColor: kWhite,
-                    disabledForegroundColor: kMutedText,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kCardRadiusSm),
-                    ),
-                  ),
-                  child: _isProcessing
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(kWhite),
-                            strokeWidth: 2.5,
+                  const SizedBox(height: 16),
+                  const Divider(color: kLineGrey, height: 1),
+                  const SizedBox(height: 20),
+                  Text('Select amount', style: kBodyTitleSB),
+                  const SizedBox(height: 16),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _presetAmounts.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: 2.1,
+                        ),
+                    itemBuilder: (context, index) {
+                      final amount = _presetAmounts[index];
+                      final isSelected = _selectedPresetIndex == index;
+                      final isPopular = amount == 500;
+
+                      final chipWidget = Container(
+                        decoration: BoxDecoration(
+                          color: isSelected ? kLightGreen : kChipGreyBg,
+                          border: Border.all(
+                            color: isSelected
+                                ? kPrimaryColor
+                                : Colors.transparent,
+                            width: 1.5,
                           ),
-                        )
-                      : Text(
-                          widget.isAutopay
-                              ? 'Continue to Autopay'
-                              : 'Continue to payment',
-                          style: kButtonLabelSB.copyWith(
-                            color: _hasValidAmount ? kWhite : kMutedText,
+                          borderRadius: BorderRadius.circular(kCardRadiusMd),
+                        ),
+                        child: InkWell(
+                          onTap: () => _onPresetSelected(index, amount),
+                          borderRadius: BorderRadius.circular(kCardRadiusMd),
+                          child: Center(
+                            child: Text(
+                              _formatPreset(amount),
+                              style: kStyle(
+                                isSelected ? kSemiBold : kMedium,
+                                15,
+                                color: isSelected ? kPrimaryColor : kTextColor,
+                              ),
+                            ),
                           ),
                         ),
-                ),
+                      );
+
+                      if (isPopular) {
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned.fill(child: chipWidget),
+                            Positioned(
+                              top: -8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: kSecondaryColor,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  'Popular',
+                                  style: kCaption8SB.copyWith(color: kWhite),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+
+                      return chipWidget;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'or enter custom amount',
+                    style: kCaption12R.copyWith(color: kMutedText),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _amountController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: _onCustomAmountChanged,
+                    style: kBodyTitleM,
+                    decoration: InputDecoration(
+                      hintText: '₹ Enter amount',
+                      hintStyle: kBodyTitleR.copyWith(
+                        color: kSecondaryTextColor,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 16,
+                      ),
+                      border: fieldBorder,
+                      enabledBorder: fieldBorder,
+                      focusedBorder: fieldFocused,
+                    ),
+                  ),
+                  if (widget.isAutopay) ...[
+                    const SizedBox(height: 20),
+                    Text('Billing period', style: kBodyTitleSB),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _periods.map((period) {
+                        final selected = _selectedPeriod == period;
+                        final label = switch (period) {
+                          'weekly' => 'Weekly',
+                          'monthly' => 'Monthly',
+                          'yearly' => 'Yearly',
+                          _ => period[0].toUpperCase() + period.substring(1),
+                        };
+                        return ChoiceChip(
+                          label: Text(label),
+                          selected: selected,
+                          onSelected: (_) {
+                            HapticHelper.impact(HapticImpact.light);
+                            _dismissKeyboard();
+                            setState(() => _selectedPeriod = period);
+                          },
+                          selectedColor: kLightGreen,
+                          backgroundColor: kChipGreyBg,
+                          labelStyle: kCaption12M.copyWith(
+                            color: selected ? kPrimaryColor : kTextColor,
+                          ),
+                          side: BorderSide(
+                            color: selected ? kPrimaryColor : kCardBorder,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(kCardRadiusSm),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: 'Add a message ', style: kBodyTitleSB),
+                        TextSpan(
+                          text: '(optional)',
+                          style: kCaption12R.copyWith(
+                            color: kSecondaryTextColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _messageController,
+                    maxLines: 3,
+                    minLines: 3,
+                    style: kBodyTitleM,
+                    decoration: InputDecoration(
+                      hintText: 'Enter message',
+                      hintStyle: kBodyTitleR.copyWith(
+                        color: kSecondaryTextColor,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      border: fieldBorder,
+                      enabledBorder: fieldBorder,
+                      focusedBorder: fieldFocused,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: (_hasValidAmount && !_isProcessing)
+                          ? _handlePayment
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kPrimaryColor,
+                        disabledBackgroundColor: kChipGreyBg,
+                        foregroundColor: kWhite,
+                        disabledForegroundColor: kMutedText,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(kCardRadiusSm),
+                        ),
+                      ),
+                      child: _isProcessing
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  kWhite,
+                                ),
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                          : Text(
+                              widget.isAutopay
+                                  ? 'Continue to Autopay'
+                                  : 'Continue to payment',
+                              style: kButtonLabelSB.copyWith(
+                                color: _hasValidAmount ? kWhite : kMutedText,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
               ),
-              const SizedBox(height: 8),
-            ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
