@@ -1,6 +1,7 @@
-import 'dart:typed_data';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -11,6 +12,7 @@ import 'package:jamiat/src/data/constants/style_constants.dart';
 import 'package:jamiat/src/data/models/location_model.dart';
 import 'package:jamiat/src/data/models/user_model.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
+import 'package:jamiat/src/data/services/pincode_lookup_service.dart';
 import 'package:jamiat/src/data/services/secure_storage_service.dart';
 import 'package:jamiat/src/data/utils/auth_navigation.dart';
 import 'package:jamiat/src/data/services/deep_link_service.dart';
@@ -51,6 +53,14 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
 
   late FocusNode _whatsappFocusNode;
 
+  final _pincodeLookup = PincodeLookupService();
+  Timer? _pincodeDebounce;
+  int _pincodeLookupSeq = 0;
+  bool _suppressPincodeLookup = false;
+  bool _isLookingUpPincode = false;
+  String? _pincodeLookupError;
+  String? _lastLookedUpPincode;
+
   bool _sameAsPhoneNumber = false;
   bool _isLoading = false;
   bool _isUploadingAvatar = false;
@@ -81,6 +91,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return state == 'kerala';
   }
 
+  bool get _isIndiaSelected {
+    final code = _selectedCountryCode?.trim().toUpperCase();
+    if (code == 'IN') return true;
+    return _selectedCountryName?.trim().toLowerCase() == 'india';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +116,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         _whatsappController.text = _phoneController.text;
       }
     });
+    _pincodeController.addListener(_onPincodeChanged);
   }
 
   Future<void> _loadVerifiedPhone() async {
@@ -148,7 +165,9 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     _emailController.text = user.email ?? '';
     _addressController.text = user.address ?? '';
     _selectedArea = user.area;
+    _suppressPincodeLookup = true;
     _pincodeController.text = user.pincode?.toString() ?? '';
+    _suppressPincodeLookup = false;
     _dobController.text = _formatDob(user.dob);
     _imageUrl = user.image;
     _existingRole = user.role;
@@ -284,10 +303,9 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   }
 
   /// Maps the selected district name to a Mongo district id when Kerala areas apply.
-  Future<void> _resolveBackendDistrictId() async {
-    if (!_isKeralaSelected ||
-        _selectedDistrictName == null ||
-        _selectedDistrictName!.trim().isEmpty) {
+  Future<void> _resolveBackendDistrictId({String? preferredName}) async {
+    final districtName = (preferredName ?? _selectedDistrictName)?.trim();
+    if (!_isKeralaSelected || districtName == null || districtName.isEmpty) {
       if (mounted) {
         setState(() => _selectedBackendDistrictId = null);
       }
@@ -297,9 +315,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     try {
       final districts = await ref.read(backendDistrictsProvider.future);
       LocationDistrict? match;
-      final target = _selectedDistrictName!.trim().toLowerCase();
       for (final district in districts) {
-        if (district.name.toLowerCase() == target) {
+        if (placeNamesMatch(
+          district.name,
+          districtName,
+          aliases: kKeralaDistrictAliases,
+        )) {
           match = district;
           break;
         }
@@ -319,8 +340,133 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     }
   }
 
+  void _onPincodeChanged() {
+    if (_suppressPincodeLookup) return;
+    _pincodeDebounce?.cancel();
+    final pin = _pincodeController.text.trim();
+    if (!_isIndiaSelected || pin.length != 6) {
+      if (_pincodeLookupError != null || _isLookingUpPincode) {
+        setState(() {
+          _pincodeLookupError = null;
+          _isLookingUpPincode = false;
+        });
+      }
+      return;
+    }
+    _pincodeDebounce = Timer(const Duration(milliseconds: 350), () {
+      unawaited(_lookupPincode(pin));
+    });
+  }
+
+  Future<void> _lookupPincode(String pin) async {
+    if (!_isIndiaSelected || pin.length != 6) return;
+    if (_lastLookedUpPincode == pin &&
+        _selectedStateName != null &&
+        _selectedDistrictName != null) {
+      return;
+    }
+
+    final seq = ++_pincodeLookupSeq;
+    setState(() {
+      _isLookingUpPincode = true;
+      _pincodeLookupError = null;
+    });
+
+    try {
+      final result = await _pincodeLookup.lookupIndia(pin);
+      if (!mounted || seq != _pincodeLookupSeq) return;
+      if (result == null) {
+        setState(() {
+          _isLookingUpPincode = false;
+          _pincodeLookupError = 'No location found for this pin code';
+        });
+        return;
+      }
+
+      await _applyPincodeLocation(result);
+      if (!mounted || seq != _pincodeLookupSeq) return;
+      setState(() {
+        _isLookingUpPincode = false;
+        _lastLookedUpPincode = pin;
+        _pincodeLookupError = null;
+      });
+    } catch (_) {
+      if (!mounted || seq != _pincodeLookupSeq) return;
+      setState(() {
+        _isLookingUpPincode = false;
+        _pincodeLookupError =
+            'Unable to look up this pin code. Select state and district manually.';
+      });
+    }
+  }
+
+  Future<void> _applyPincodeLocation(PincodeLookupResult result) async {
+    final countryCode = _selectedCountryCode ?? 'IN';
+    final states = await fc.States.byCountryCode(countryCode);
+    fc.State? matchedState;
+    for (final state in states) {
+      if (state.countryCode != countryCode) continue;
+      if (placeNamesMatch(
+        state.name,
+        result.state,
+        aliases: kIndiaStateAliases,
+      )) {
+        matchedState = state;
+        break;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _selectedStateId = matchedState?.id;
+      _selectedStateCode = matchedState?.stateCode?.toString();
+      _selectedStateName = matchedState?.name ?? result.state;
+      _selectedDistrictCode = null;
+      _selectedDistrictName = result.district;
+      _selectedBackendDistrictId = null;
+      _selectedArea = null;
+    });
+
+    if (_isKeralaSelected) {
+      await _resolveBackendDistrictId(preferredName: result.district);
+      return;
+    }
+
+    final stateId = matchedState?.id;
+    final stateCode = matchedState?.stateCode;
+    if (stateId == null && (stateCode == null || stateCode.isEmpty)) return;
+
+    final List<fc.City> cities;
+    if (stateId != null) {
+      cities = (await fc.Cities.byStateId(
+        stateId.toString(),
+      )).where((city) => city.stateId == stateId).toList();
+    } else {
+      cities = (await fc.Cities.byStateCode(stateCode.toString()))
+          .where(
+            (city) =>
+                city.stateCode == stateCode && city.countryCode == countryCode,
+          )
+          .toList();
+    }
+
+    fc.City? matchedCity;
+    for (final city in cities) {
+      if (placeNamesMatch(city.name, result.district)) {
+        matchedCity = city;
+        break;
+      }
+    }
+    if (matchedCity == null || !mounted) return;
+    setState(() {
+      _selectedDistrictCode = matchedCity!.id.toString();
+      _selectedDistrictName = matchedCity.name ?? result.district;
+    });
+  }
+
   @override
   void dispose() {
+    _pincodeDebounce?.cancel();
     _nameController.dispose();
     _phoneController.dispose();
     _whatsappController.dispose();
@@ -449,6 +595,48 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       onChanged: (phone) {
         onChanged?.call(phone.completeNumber.replaceAll(' ', ''));
       },
+    );
+  }
+
+  Widget _buildPincodeField() {
+    final india = _isIndiaSelected;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildLabel('Pin code'),
+        TextFormField(
+          controller: _pincodeController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            if (india) LengthLimitingTextInputFormatter(6),
+          ],
+          style: kBodyTitleR.copyWith(color: kTextColor, height: 1.0),
+          validator: (value) {
+            final pin = value?.trim() ?? '';
+            if (pin.isEmpty) return 'Pin code is required';
+            if (india && pin.length != 6) {
+              return 'Enter a valid 6-digit pin code';
+            }
+            if (int.tryParse(pin) == null) return 'Enter a valid pin code';
+            return null;
+          },
+          decoration: _inputDecoration(
+            hintText: india ? 'Enter 6-digit pin code' : 'Enter pin code',
+            errorText: _pincodeLookupError,
+            suffixIcon: _isLookingUpPincode
+                ? const Padding(
+                    padding: EdgeInsets.all(18),
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : null,
+          ),
+        ),
+      ],
     );
   }
 
@@ -674,7 +862,13 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       _selectedDistrictName = null;
                       _selectedBackendDistrictId = null;
                       _selectedArea = null;
+                      _lastLookedUpPincode = null;
+                      _pincodeLookupError = null;
                     });
+                    final pin = _pincodeController.text.trim();
+                    if (code == 'IN' && pin.length == 6) {
+                      unawaited(_lookupPincode(pin));
+                    }
                   },
                 ).show();
               },
@@ -1524,27 +1718,13 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                 const SizedBox(height: _fieldGap),
                 _buildCountryField(),
                 const SizedBox(height: _fieldGap),
+                _buildPincodeField(),
+                const SizedBox(height: _fieldGap),
                 _buildStateField(),
                 const SizedBox(height: _fieldGap),
                 _buildDistrictField(),
                 const SizedBox(height: _fieldGap),
                 _buildAreaField(),
-                const SizedBox(height: _fieldGap),
-                _buildTextField(
-                  label: 'Pin code',
-                  controller: _pincodeController,
-                  hintText: 'Enter pin code',
-                  keyboardType: TextInputType.number,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Pin code is required';
-                    }
-                    if (int.tryParse(value.trim()) == null) {
-                      return 'Enter a valid pin code';
-                    }
-                    return null;
-                  },
-                ),
                 const SizedBox(height: 24),
                 primaryButton(
                   label: widget.isEditMode ? 'Save changes' : 'Continue',
