@@ -8,6 +8,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class AutopayViewScreen extends ConsumerStatefulWidget {
   const AutopayViewScreen({super.key});
@@ -174,23 +176,26 @@ class _AutopayViewScreenState extends ConsumerState<AutopayViewScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () {
-                      HapticHelper.impact(HapticImpact.light);
-                      NavigationService().pushNamed('DonationList');
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: kPrimaryColor,
-                        borderRadius: BorderRadius.circular(kCardRadiusSm),
-                      ),
-                      child: Text(
-                        'Set up',
-                        style: kCaption12M.copyWith(color: kWhite),
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.autopay,
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticHelper.impact(HapticImpact.light);
+                        NavigationService().pushNamed('DonationList');
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kPrimaryColor,
+                          borderRadius: BorderRadius.circular(kCardRadiusSm),
+                        ),
+                        child: Text(
+                          'Set up',
+                          style: kCaption12M.copyWith(color: kWhite),
+                        ),
                       ),
                     ),
                   ),

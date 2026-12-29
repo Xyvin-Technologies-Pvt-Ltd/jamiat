@@ -11,6 +11,7 @@ import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/market/market_product_card.dart';
 import 'package:jamiat/src/interfaces/market/market_product_data.dart';
+import 'package:jamiat/src/data/feature_tours/main_tour_targets.dart';
 
 class MarketPage extends ConsumerStatefulWidget {
   const MarketPage({super.key});
@@ -111,6 +112,7 @@ class _MarketPageState extends ConsumerState<MarketPage> {
 
   Widget _buildSearchField() {
     return Container(
+      key: MainTourScope.maybeOf(context)?.marketSearch,
       height: 56,
       decoration: BoxDecoration(
         color: kWhite,
@@ -177,6 +179,7 @@ class _MarketPageState extends ConsumerState<MarketPage> {
           ),
         ),
         PopupMenuButton<String>(
+          key: MainTourScope.maybeOf(context)?.marketMenu,
           padding: EdgeInsets.zero,
           offset: const Offset(0, 44),
           color: kWhite,

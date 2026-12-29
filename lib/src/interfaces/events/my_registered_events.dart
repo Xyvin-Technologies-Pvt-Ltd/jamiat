@@ -8,6 +8,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 /// Profile → Events: only events the logged-in user has registered for.
 class MyRegisteredEventsScreen extends ConsumerStatefulWidget {
@@ -108,7 +110,10 @@ class _MyRegisteredEventsScreenState
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Events', style: kSectionTitleSB),
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.registeredEvents,
+                    child: Text('Events', style: kSectionTitleSB),
+                  ),
                 ],
               ),
             ),

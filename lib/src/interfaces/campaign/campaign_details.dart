@@ -14,6 +14,8 @@ import 'package:jamiat/src/interfaces/components/campaign_card.dart';
 import 'package:jamiat/src/interfaces/components/donation_sheet.dart';
 import 'package:jamiat/src/data/services/campaign_share_service.dart';
 import 'package:jamiat/src/data/services/external_donation_service.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class CampaignDetailsScreen extends ConsumerStatefulWidget {
   final String title;
@@ -409,43 +411,46 @@ class _CampaignDetailsScreenState extends ConsumerState<CampaignDetailsScreen> {
           kScreenPaddingH,
           16,
         ),
-        child: SizedBox(
-          height: 52,
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: () async {
-              HapticHelper.impact(HapticImpact.medium);
-              final handled =
-                  await ExternalDonationService.handleDonationClick(ref: ref);
-              if (handled) return;
-              if (!mounted) return;
-              DonationSheet.show(
-                context: context,
-                categoryTitle: title,
-                icon: _getCategoryIcon(displayCat),
-                iconBgColor: _getCategoryBgColor(displayCat),
-                iconColor: _getCategoryIconColor(displayCat),
-                isAutopay: widget.isAutopay,
-                campaignId: campaignId,
-                categoryLabel: displayCat,
-                raised: raised,
-                goal: goal,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: kPrimaryColor,
-              foregroundColor: kWhite,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(kCardRadiusSm),
+        child: FeatureTourSpot(
+          tour: JamiatFeatureTours.campaignDetails,
+          child: SizedBox(
+            height: 52,
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () async {
+                HapticHelper.impact(HapticImpact.medium);
+                final handled =
+                    await ExternalDonationService.handleDonationClick(ref: ref);
+                if (handled) return;
+                if (!mounted) return;
+                DonationSheet.show(
+                  context: context,
+                  categoryTitle: title,
+                  icon: _getCategoryIcon(displayCat),
+                  iconBgColor: _getCategoryBgColor(displayCat),
+                  iconColor: _getCategoryIconColor(displayCat),
+                  isAutopay: widget.isAutopay,
+                  campaignId: campaignId,
+                  categoryLabel: displayCat,
+                  raised: raised,
+                  goal: goal,
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimaryColor,
+                foregroundColor: kWhite,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(kCardRadiusSm),
+                ),
               ),
-            ),
-            child: Text(
-              ExternalDonationService.getDonationButtonLabel(
-                ref: ref,
-                isAutopay: widget.isAutopay,
+              child: Text(
+                ExternalDonationService.getDonationButtonLabel(
+                  ref: ref,
+                  isAutopay: widget.isAutopay,
+                ),
+                style: kButtonLabelSB,
               ),
-              style: kButtonLabelSB,
             ),
           ),
         ),
@@ -641,42 +646,45 @@ class _CampaignDetailsScreenState extends ConsumerState<CampaignDetailsScreen> {
               kScreenPaddingH,
               20,
             ),
-            child: SizedBox(
-              height: 52,
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  HapticHelper.impact(HapticImpact.medium);
-                  final handled =
-                      await ExternalDonationService.handleDonationClick(
-                    ref: ref,
-                  );
-                  if (handled) return;
-                  if (!context.mounted) return;
-                  DonationSheet.show(
-                    context: context,
-                    categoryTitle: widget.title,
-                    icon: _getCategoryIcon(widget.title),
-                    iconBgColor: _getCategoryBgColor(widget.title),
-                    iconColor: _getCategoryIconColor(widget.title),
-                    isAutopay: widget.isAutopay,
-                    campaignId: widget.campaignId,
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimaryColor,
-                  foregroundColor: kWhite,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(kCardRadiusSm),
+            child: FeatureTourSpot(
+              tour: JamiatFeatureTours.campaignDetails,
+              child: SizedBox(
+                height: 52,
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    HapticHelper.impact(HapticImpact.medium);
+                    final handled =
+                        await ExternalDonationService.handleDonationClick(
+                      ref: ref,
+                    );
+                    if (handled) return;
+                    if (!context.mounted) return;
+                    DonationSheet.show(
+                      context: context,
+                      categoryTitle: widget.title,
+                      icon: _getCategoryIcon(widget.title),
+                      iconBgColor: _getCategoryBgColor(widget.title),
+                      iconColor: _getCategoryIconColor(widget.title),
+                      isAutopay: widget.isAutopay,
+                      campaignId: widget.campaignId,
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kPrimaryColor,
+                    foregroundColor: kWhite,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(kCardRadiusSm),
+                    ),
                   ),
-                ),
-                child: Text(
-                  ExternalDonationService.getDonationButtonLabel(
-                    ref: ref,
-                    isAutopay: widget.isAutopay,
+                  child: Text(
+                    ExternalDonationService.getDonationButtonLabel(
+                      ref: ref,
+                      isAutopay: widget.isAutopay,
+                    ),
+                    style: kButtonLabelSB,
                   ),
-                  style: kButtonLabelSB,
                 ),
               ),
             ),

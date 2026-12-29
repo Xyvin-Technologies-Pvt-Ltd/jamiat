@@ -3,6 +3,8 @@ import 'package:jamiat/src/data/constants/color_constants.dart';
 import 'package:jamiat/src/data/constants/style_constants.dart';
 import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class HelpAndSupportScreen extends StatelessWidget {
   const HelpAndSupportScreen({super.key});
@@ -60,7 +62,13 @@ class HelpAndSupportScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Help & Support', style: kSectionTitleSB),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.help,
+                        child: Text('Help & Support', style: kSectionTitleSB),
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -10,6 +10,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/events/event_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
@@ -154,7 +156,10 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('Events', style: kSectionTitleSB),
+                      FeatureTourSpot(
+                        tour: JamiatFeatureTours.events,
+                        child: Text('Events', style: kSectionTitleSB),
+                      ),
                     ],
                   ),
                   PopupMenuButton<String>(

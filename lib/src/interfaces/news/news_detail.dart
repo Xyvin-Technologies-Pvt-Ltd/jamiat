@@ -8,6 +8,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/linkified_text.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class NewsDetailScreen extends ConsumerStatefulWidget {
   final String newsId;
@@ -189,9 +191,12 @@ class _ArticleBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(kCardRadiusMd),
-            child: banner,
+          FeatureTourSpot(
+            tour: JamiatFeatureTours.newsDetails,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(kCardRadiusMd),
+              child: banner,
+            ),
           ),
           const SizedBox(height: 16),
           Text(article.title, style: kSectionTitleSB),

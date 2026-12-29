@@ -10,6 +10,8 @@ import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/primarybutton.dart';
 import 'package:jamiat/src/interfaces/market/market_product_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class MyEnquiriesScreen extends ConsumerWidget {
   const MyEnquiriesScreen({super.key});
@@ -183,7 +185,10 @@ class MyEnquiriesScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Enquiries', style: kSectionTitleSB),
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.enquiries,
+                    child: Text('Enquiries', style: kSectionTitleSB),
+                  ),
                 ],
               ),
             ),

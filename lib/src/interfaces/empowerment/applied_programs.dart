@@ -8,6 +8,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class AppliedProgramsScreen extends ConsumerStatefulWidget {
   final int initialTab;
@@ -177,7 +179,10 @@ class _AppliedProgramsScreenState extends ConsumerState<AppliedProgramsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Empowerment Programs', style: kSectionTitleSB),
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.appliedPrograms,
+                    child: Text('Empowerment Programs', style: kSectionTitleSB),
+                  ),
                 ],
               ),
             ),

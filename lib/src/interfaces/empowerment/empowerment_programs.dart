@@ -12,6 +12,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class EmpowermentProgramsScreen extends ConsumerStatefulWidget {
   const EmpowermentProgramsScreen({super.key});
@@ -187,7 +189,16 @@ class _EmpowermentProgramsScreenState
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Empowerment Programs', style: kSectionTitleSB),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.programs,
+                        child: Text(
+                          'Empowerment Programs',
+                          style: kSectionTitleSB,
+                        ),
+                      ),
+                    ),
                   ),
                   _headerCircleButton(
                     onTap: () {

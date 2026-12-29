@@ -9,6 +9,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/campaign/campaign_details.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class AutopayDetailsScreen extends ConsumerStatefulWidget {
   final String? autopayId;
@@ -272,75 +274,78 @@ class _AutopayDetailsScreenState extends ConsumerState<AutopayDetailsScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: kBackgroundColor,
-              borderRadius: BorderRadius.circular(kCardRadiusMd),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
-                        color: widget.iconBgColor,
-                        borderRadius: BorderRadius.circular(12),
+          FeatureTourSpot(
+            tour: JamiatFeatureTours.autopayDetails,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: kBackgroundColor,
+                borderRadius: BorderRadius.circular(kCardRadiusMd),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: widget.iconBgColor,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Center(
+                          child: title.toLowerCase() == 'zakat'
+                              ? CustomPaint(
+                                  size: const Size(36, 36),
+                                  painter: ZakatBagPainter(),
+                                )
+                              : Icon(
+                                  widget.icon,
+                                  color: widget.iconColor,
+                                  size: 26,
+                                ),
+                        ),
                       ),
-                      child: Center(
-                        child: title.toLowerCase() == 'zakat'
-                            ? CustomPaint(
-                                size: const Size(36, 36),
-                                painter: ZakatBagPainter(),
-                              )
-                            : Icon(
-                                widget.icon,
-                                color: widget.iconColor,
-                                size: 26,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: kBodyTitleB.copyWith(
+                                color: kTextColor,
+                                fontSize: 16,
                               ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: kBodyTitleB.copyWith(
-                              color: kTextColor,
-                              fontSize: 16,
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            description,
-                            style: kCaption12R.copyWith(
-                              color: kSecondaryTextColor,
-                              height: 1.25,
+                            const SizedBox(height: 4),
+                            Text(
+                              description,
+                              style: kCaption12R.copyWith(
+                                color: kSecondaryTextColor,
+                                height: 1.25,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12.0),
-                  child: Divider(color: kBorder, height: 1),
-                ),
-                Text(
-                  status,
-                  style: kCaption14M.copyWith(
-                    color: isCancelled ? kRed : kPrimaryColor,
-                    fontWeight: kMedium,
+                    ],
                   ),
-                ),
-              ],
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                    child: Divider(color: kBorder, height: 1),
+                  ),
+                  Text(
+                    status,
+                    style: kCaption14M.copyWith(
+                      color: isCancelled ? kRed : kPrimaryColor,
+                      fontWeight: kMedium,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 32),

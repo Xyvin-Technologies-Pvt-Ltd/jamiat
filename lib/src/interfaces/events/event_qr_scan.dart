@@ -6,6 +6,8 @@ import 'package:jamiat/src/data/constants/style_constants.dart';
 import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class EventQrScanScreen extends ConsumerStatefulWidget {
   const EventQrScanScreen({
@@ -199,9 +201,12 @@ class _EventQrScanScreenState extends ConsumerState<EventQrScanScreen>
           ),
         ),
         titleSpacing: 8,
-        title: Text(
-          'Scan any QR',
-          style: kSectionTitleSB.copyWith(color: kWhite),
+        title: FeatureTourSpot(
+          tour: JamiatFeatureTours.ticketScan,
+          child: Text(
+            'Scan any QR',
+            style: kSectionTitleSB.copyWith(color: kWhite),
+          ),
         ),
         centerTitle: false,
       ),

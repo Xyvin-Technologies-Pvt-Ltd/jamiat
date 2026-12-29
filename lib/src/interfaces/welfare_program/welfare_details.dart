@@ -12,6 +12,8 @@ import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/services/campaign_share_service.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class WelfareDetailsScreen extends ConsumerStatefulWidget {
   final String welfareId;
@@ -360,11 +362,17 @@ class _WelfareDetailsScreenState extends ConsumerState<WelfareDetailsScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      title,
-                      style: kSectionTitleSB,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.welfareDetails,
+                        child: Text(
+                          title,
+                          style: kSectionTitleSB,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
                   ),
                 ],

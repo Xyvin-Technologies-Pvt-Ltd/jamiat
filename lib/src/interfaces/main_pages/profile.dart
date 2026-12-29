@@ -25,6 +25,7 @@ import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/profile_avatar.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:jamiat/src/data/feature_tours/main_tour_targets.dart';
 
 class _ProfileMenuItem {
   const _ProfileMenuItem({
@@ -492,6 +493,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     // Figma QR frame: stroke bg · pad 18 · radius 14 · QR 90 · Share 10 Regular
     return Container(
+      key: MainTourScope.maybeOf(context)?.profileQr,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: kStrokeColor,
@@ -564,6 +566,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }) {
     // Figma 636:3461 — avatar+name left · stats right · gap 32 · radius 14
     return Container(
+      key: MainTourScope.maybeOf(context)?.profileHeader,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: kScreenBg,
@@ -638,6 +641,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }) {
     // Figma 1187:6509 — avatar+meta | QR · then stats row
     return Container(
+      key: MainTourScope.maybeOf(context)?.profileHeader,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: kScreenBg,
@@ -835,7 +839,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) _buildDivider(),
-            _buildMenuItem(items[i]),
+            KeyedSubtree(
+              key: i == 0
+                  ? MainTourScope.maybeOf(context)?.profileMenu
+                  : null,
+              child: _buildMenuItem(items[i]),
+            ),
           ],
           if (includeLogout) ...[
             _buildDivider(),

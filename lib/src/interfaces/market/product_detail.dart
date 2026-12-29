@@ -11,6 +11,8 @@ import 'package:jamiat/src/interfaces/components/primarybutton.dart';
 import 'package:jamiat/src/interfaces/components/profile_avatar.dart';
 import 'package:jamiat/src/interfaces/market/market_product_card.dart';
 import 'package:jamiat/src/data/services/product_share_service.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   const ProductDetailScreen({super.key, required this.productId});
@@ -303,16 +305,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: primaryButton(
-                          label: 'Enquire',
-                          onPressed: _enquireLoading
-                              ? null
-                              : () {
-                                  HapticHelper.impact(HapticImpact.medium);
-                                  _enquire(product);
-                                },
-                          isLoading: _enquireLoading,
-                          buttonHeight: 56,
+                        child: FeatureTourSpot(
+                          tour: JamiatFeatureTours.productDetails,
+                          child: primaryButton(
+                            label: 'Enquire',
+                            onPressed: _enquireLoading
+                                ? null
+                                : () {
+                                    HapticHelper.impact(HapticImpact.medium);
+                                    _enquire(product);
+                                  },
+                            isLoading: _enquireLoading,
+                            buttonHeight: 56,
+                          ),
                         ),
                       ),
                     ],

@@ -14,6 +14,8 @@ import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/events/event_card.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class EventDetailsScreen extends ConsumerStatefulWidget {
   final String? eventId;
@@ -733,60 +735,68 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                   kScreenPaddingH,
                   16,
                 ),
-                child: ElevatedButton(
-                  onPressed: showCompleted
+                child: FeatureTourSpot(
+                  tour: showCompleted ||
+                          showScanQr ||
+                          showViewTicket ||
+                          showRegisteredOnline
                       ? null
-                      : showScanQr
-                      ? () {
-                          HapticHelper.impact(HapticImpact.medium);
-                          NavigationService().pushNamed(
-                            'EventQrScan',
-                            arguments: {
-                              'eventId': event.id,
-                              'eventTitle': event.title,
-                            },
-                          );
-                        }
-                      : _registerLoading
-                      ? null
-                      : () {
-                          HapticHelper.impact(HapticImpact.medium);
-                          _registerOrViewTicket(event);
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: (showCompleted || showRegisteredOnline)
-                        ? kGrey
-                        : kPrimaryColor,
-                    foregroundColor: kWhite,
-                    disabledBackgroundColor: showCompleted
-                        ? kGrey
-                        : kPrimaryColor.withValues(alpha: 0.6),
-                    disabledForegroundColor: kWhite,
-                    minimumSize: const Size.fromHeight(56),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kCardRadiusSm),
+                      : JamiatFeatureTours.eventDetails,
+                  child: ElevatedButton(
+                    onPressed: showCompleted
+                        ? null
+                        : showScanQr
+                        ? () {
+                            HapticHelper.impact(HapticImpact.medium);
+                            NavigationService().pushNamed(
+                              'EventQrScan',
+                              arguments: {
+                                'eventId': event.id,
+                                'eventTitle': event.title,
+                              },
+                            );
+                          }
+                        : _registerLoading
+                        ? null
+                        : () {
+                            HapticHelper.impact(HapticImpact.medium);
+                            _registerOrViewTicket(event);
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: (showCompleted || showRegisteredOnline)
+                          ? kGrey
+                          : kPrimaryColor,
+                      foregroundColor: kWhite,
+                      disabledBackgroundColor: showCompleted
+                          ? kGrey
+                          : kPrimaryColor.withValues(alpha: 0.6),
+                      disabledForegroundColor: kWhite,
+                      minimumSize: const Size.fromHeight(56),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(kCardRadiusSm),
+                      ),
+                      elevation: 0,
                     ),
-                    elevation: 0,
-                  ),
-                  child: showCompleted
-                      ? Text('Completed', style: kButtonLabelSB)
-                      : showRegisteredOnline
-                      ? Text('Registered', style: kButtonLabelSB)
-                      : showScanQr
-                      ? Text('Scan QR', style: kButtonLabelSB)
-                      : _registerLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: kWhite,
+                    child: showCompleted
+                        ? Text('Completed', style: kButtonLabelSB)
+                        : showRegisteredOnline
+                        ? Text('Registered', style: kButtonLabelSB)
+                        : showScanQr
+                        ? Text('Scan QR', style: kButtonLabelSB)
+                        : _registerLoading
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: kWhite,
+                            ),
+                          )
+                        : Text(
+                            showViewTicket ? 'View Ticket' : 'Register',
+                            style: kButtonLabelSB,
                           ),
-                        )
-                      : Text(
-                          showViewTicket ? 'View Ticket' : 'Register',
-                          style: kButtonLabelSB,
-                        ),
+                  ),
                 ),
               ),
             )

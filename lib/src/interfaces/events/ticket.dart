@@ -14,6 +14,8 @@ import 'package:jamiat/src/data/services/ticket_download_service.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 /// Figma Event-Ticket header yellow (`636:2144`).
 const Color _kTicketHeaderYellow = Color(0xFFFFBF00);
@@ -145,7 +147,13 @@ class _EventTicketScreenState extends ConsumerState<EventTicketScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('My Ticket', style: kSectionTitleSB),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.ticket,
+                        child: Text('My Ticket', style: kSectionTitleSB),
+                      ),
+                    ),
                   ),
                   _headerCircleButton(
                     onTap: _downloading || (hasId && loadedTicket == null)

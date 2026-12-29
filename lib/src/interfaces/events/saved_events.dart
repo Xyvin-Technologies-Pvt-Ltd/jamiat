@@ -10,6 +10,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/events/event_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class SavedEventsScreen extends ConsumerStatefulWidget {
   const SavedEventsScreen({super.key});
@@ -124,7 +126,10 @@ class _SavedEventsScreenState extends ConsumerState<SavedEventsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Saved', style: kSectionTitleSB),
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.savedEvents,
+                    child: Text('Saved', style: kSectionTitleSB),
+                  ),
                 ],
               ),
             ),

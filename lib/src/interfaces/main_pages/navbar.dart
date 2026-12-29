@@ -17,6 +17,9 @@ import 'package:jamiat/src/interfaces/main_pages/donate.dart';
 import 'package:jamiat/src/interfaces/main_pages/home.dart';
 import 'package:jamiat/src/interfaces/main_pages/market.dart';
 import 'package:jamiat/src/interfaces/main_pages/profile.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
+import 'package:jamiat/src/data/feature_tours/main_tour_targets.dart';
 
 class NavBar extends ConsumerStatefulWidget {
   const NavBar({super.key});
@@ -49,6 +52,7 @@ class _NavBarState extends ConsumerState<NavBar> with WidgetsBindingObserver {
     ),
   ];
 
+  final _tourTargets = MainTourTargets();
   bool _wasBackgrounded = false;
   DateTime? _lastContentRefreshAt;
 
@@ -67,8 +71,40 @@ class _NavBarState extends ConsumerState<NavBar> with WidgetsBindingObserver {
     };
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       DeepLinkService.instance.consumePendingNavTab();
+      _showTours();
       await getFcmToken(context, ref);
     });
+  }
+
+  /// Bottom-nav intro first, then the tour for the open tab. Waits for the
+  /// profile, because the tabs and sections depend on the member's role.
+  Future<void> _showTours() async {
+    if (!mounted) return;
+    final user = ref.read(userProfileProvider).asData?.value;
+    if (user == null) return;
+    final index = ref.read(selectedIndexProvider);
+    bool canShow() => mounted && ref.read(selectedIndexProvider) == index;
+
+    await FeatureTourLauncher.maybeShow(
+      context,
+      tour: JamiatFeatureTours.shell(
+        _tourTargets,
+        isJamiatMember: user.isJamiatMember,
+      ),
+      canShow: canShow,
+    );
+    if (!mounted) return;
+    final tabTour = JamiatFeatureTours.forTab(
+      index,
+      _tourTargets,
+      isJamiatMember: user.isJamiatMember,
+    );
+    if (tabTour == null) return;
+    await FeatureTourLauncher.maybeShow(
+      context,
+      tour: tabTour,
+      canShow: canShow,
+    );
   }
 
   @override
@@ -126,8 +162,10 @@ class _NavBarState extends ConsumerState<NavBar> with WidgetsBindingObserver {
             ref.read(selectedIndexProvider) == 2) {
           ref.read(selectedIndexProvider.notifier).updateIndex(0);
         }
+        _showTours();
       });
     });
+    ref.listen(selectedIndexProvider, (_, _) => _showTours());
 
     final pageIndex = !isJamiatMember && selectedIndex == 2 ? 0 : selectedIndex;
 
@@ -142,9 +180,12 @@ class _NavBarState extends ConsumerState<NavBar> with WidgetsBindingObserver {
       child: Scaffold(
         backgroundColor: kWhite,
         // Replay the entrance each time a tab is selected. The bar stays fixed.
-        body: PageLoadAnimation(
-          key: ValueKey(pageIndex),
-          child: _pages.elementAt(pageIndex),
+        body: MainTourScope(
+          targets: _tourTargets,
+          child: PageLoadAnimation(
+            key: ValueKey(pageIndex),
+            child: _pages.elementAt(pageIndex),
+          ),
         ),
         // Figma BottomNav: shadow 7/-1/18 @ 18% · pt 8 · pb 24 · gap 6 · label 10
         bottomNavigationBar: Container(
@@ -170,6 +211,7 @@ class _NavBarState extends ConsumerState<NavBar> with WidgetsBindingObserver {
 
                   return Expanded(
                     child: GestureDetector(
+                      key: _tourTargets.navItems[tab.pageIndex],
                       onTap: () {
                         if (selectedIndex == tab.pageIndex) return;
                         HapticHelper.impact(HapticImpact.light);

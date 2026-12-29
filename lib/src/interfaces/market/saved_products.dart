@@ -10,6 +10,8 @@ import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/market/market_product_card.dart';
 import 'package:jamiat/src/interfaces/market/market_product_data.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class SavedProductsScreen extends ConsumerStatefulWidget {
   const SavedProductsScreen({super.key});
@@ -108,7 +110,10 @@ class _SavedProductsScreenState extends ConsumerState<SavedProductsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Saved', style: kSectionTitleSB),
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.savedProducts,
+                    child: Text('Saved', style: kSectionTitleSB),
+                  ),
                 ],
               ),
             ),

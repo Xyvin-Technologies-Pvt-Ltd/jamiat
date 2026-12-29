@@ -14,6 +14,7 @@ import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
 import 'package:jamiat/src/interfaces/components/primarybutton.dart';
+import 'package:jamiat/src/data/feature_tours/main_tour_targets.dart';
 
 String _formatCount(int value) {
   final raw = value.toString();
@@ -231,6 +232,7 @@ class _CampaignsHeader extends StatelessWidget {
       children: [
         Expanded(child: Text('Campaigns', style: kSectionTitleSB)),
         Container(
+          key: MainTourScope.maybeOf(context)?.donateMenu,
           width: 40,
           height: 40,
           decoration: BoxDecoration(
@@ -292,6 +294,7 @@ class _SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     // Figma Input Field 1: 56h · r16 · border #E3E3E3
     return Container(
+      key: MainTourScope.maybeOf(context)?.donateSearch,
       height: 56,
       decoration: BoxDecoration(
         color: kWhite,
@@ -338,6 +341,7 @@ class _CategoryChips extends StatelessWidget {
   Widget build(BuildContext context) {
     // Figma chips: 30h · r6 · selected #FBBD05 · unselected soft yellow + border
     return SizedBox(
+      key: MainTourScope.maybeOf(context)?.donateCategories,
       height: 30,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,

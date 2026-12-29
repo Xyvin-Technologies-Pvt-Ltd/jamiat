@@ -8,6 +8,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 /// Lists all active **General Campaign** items for autopay setup.
 /// Card chrome matches Figma Campaigns list (636:1338).
@@ -102,9 +104,15 @@ class _GeneralCampaignsListScreenState
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'General Campaigns',
-                      style: kSectionTitleSB,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.generalCampaigns,
+                        child: Text(
+                          'General Campaigns',
+                          style: kSectionTitleSB,
+                        ),
+                      ),
                     ),
                   ),
                 ],

@@ -10,6 +10,8 @@ import 'package:jamiat/src/data/utils/category_mapper.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class SavedDonationsScreen extends ConsumerStatefulWidget {
   const SavedDonationsScreen({super.key});
@@ -238,9 +240,12 @@ class _SavedDonationsScreenState extends ConsumerState<SavedDonationsScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    'Saved Campaigns',
-                    style: kSectionTitleSB,
+                  FeatureTourSpot(
+                    tour: JamiatFeatureTours.savedCampaigns,
+                    child: Text(
+                      'Saved Campaigns',
+                      style: kSectionTitleSB,
+                    ),
                   ),
                 ],
               ),

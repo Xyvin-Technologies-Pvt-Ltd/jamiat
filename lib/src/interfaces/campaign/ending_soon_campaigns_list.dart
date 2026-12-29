@@ -9,6 +9,8 @@ import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/utils/category_mapper.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class EndingSoonCampaignsListScreen extends ConsumerStatefulWidget {
   const EndingSoonCampaignsListScreen({super.key});
@@ -102,9 +104,15 @@ class _EndingSoonCampaignsListScreenState
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'Ending Soon',
-                      style: kSectionTitleSB,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.endingSoon,
+                        child: Text(
+                          'Ending Soon',
+                          style: kSectionTitleSB,
+                        ),
+                      ),
                     ),
                   ),
                 ],

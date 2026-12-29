@@ -9,6 +9,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/program_share_service.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class ProgramDetailsScreen extends ConsumerStatefulWidget {
   final String programId;
@@ -155,7 +157,13 @@ class _ProgramDetailsScreenState extends ConsumerState<ProgramDetailsScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Program Details', style: kSectionTitleSB),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.programDetails,
+                        child: Text('Program Details', style: kSectionTitleSB),
+                      ),
+                    ),
                   ),
                   _headerCircleButton(
                     onTap: _shareLoading

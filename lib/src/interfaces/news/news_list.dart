@@ -9,6 +9,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class NewsListScreen extends ConsumerStatefulWidget {
   const NewsListScreen({super.key});
@@ -133,7 +135,10 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('News & Announcements', style: kSectionTitleSB),
+                      FeatureTourSpot(
+                        tour: JamiatFeatureTours.news,
+                        child: Text('News & Announcements', style: kSectionTitleSB),
+                      ),
                     ],
                   ),
                   // Container(

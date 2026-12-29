@@ -7,6 +7,8 @@ import 'package:jamiat/src/data/providers/notification_provider.dart';
 import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class NotificationsListScreen extends ConsumerWidget {
   const NotificationsListScreen({super.key});
@@ -47,11 +49,17 @@ class NotificationsListScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: Text(
-                      'Notifications',
-                      style: kHeadTitleB.copyWith(
-                        color: kTextColor,
-                        fontSize: 22,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FeatureTourSpot(
+                        tour: JamiatFeatureTours.notifications,
+                        child: Text(
+                          'Notifications',
+                          style: kHeadTitleB.copyWith(
+                            color: kTextColor,
+                            fontSize: 22,
+                          ),
+                        ),
                       ),
                     ),
                   ),

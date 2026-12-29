@@ -11,6 +11,8 @@ import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/utils/format_helpers.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class DonationHistoryScreen extends ConsumerStatefulWidget {
   const DonationHistoryScreen({super.key});
@@ -329,10 +331,16 @@ class _DonationHistoryScreenState extends ConsumerState<DonationHistoryScreen> {
                           ),
                         ),
                         Expanded(
-                          child: Text(
-                            'My Donations',
-                            textAlign: TextAlign.center,
-                            style: kSectionTitleSB,
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: FeatureTourSpot(
+                              tour: JamiatFeatureTours.donationHistory,
+                              child: Text(
+                                'My Donations',
+                                textAlign: TextAlign.center,
+                                style: kSectionTitleSB,
+                              ),
+                            ),
                           ),
                         ),
                         _circleButton(

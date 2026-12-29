@@ -21,6 +21,7 @@ import 'package:jamiat/src/data/utils/responsive.dart';
 import 'package:jamiat/src/interfaces/components/async_content.dart';
 import 'package:jamiat/src/interfaces/components/campaign_card.dart';
 import 'package:jamiat/src/interfaces/components/profile_avatar.dart';
+import 'package:jamiat/src/data/feature_tours/main_tour_targets.dart';
 
 class _QuickAccessItem {
   final String label;
@@ -723,6 +724,7 @@ class _HomeHeader extends ConsumerWidget {
         ),
         SizedBox(width: headerGap),
         Material(
+          key: MainTourScope.maybeOf(context)?.homeBell,
           color: kWhite.withValues(alpha: 0.08),
           shape: const CircleBorder(
             side: BorderSide(color: kGrey, width: 1.25),
@@ -767,6 +769,7 @@ class _ContributionsCard extends ConsumerWidget {
     final tileGap = context.rs(10);
 
     return Container(
+      key: MainTourScope.maybeOf(context)?.homeContributions,
       width: double.infinity,
       padding: EdgeInsets.all(pad),
       decoration: BoxDecoration(
@@ -887,6 +890,7 @@ class _QuickAccessList extends ConsumerWidget {
 
     return SliverToBoxAdapter(
       child: SizedBox(
+        key: MainTourScope.maybeOf(context)?.homeQuickAccess,
         height: cardHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
@@ -1003,6 +1007,7 @@ class _ActiveCampaignsSection extends ConsumerWidget {
     final padH = context.rs(kScreenPaddingH);
 
     return SizedBox(
+      key: MainTourScope.maybeOf(context)?.homeCampaigns,
       height: cardHeight,
       child: AsyncContent(
         asyncValue: campaignsAsync,

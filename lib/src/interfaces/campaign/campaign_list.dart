@@ -7,6 +7,8 @@ import 'package:jamiat/src/data/constants/color_constants.dart';
 import 'package:jamiat/src/data/constants/style_constants.dart';
 import 'package:jamiat/src/data/services/haptic_helper.dart';
 import 'package:jamiat/src/data/services/navigation_services.dart';
+import 'package:jamiat/src/data/feature_tours/feature_tour_launcher.dart';
+import 'package:jamiat/src/data/feature_tours/jamiat_feature_tours.dart';
 
 class _DonationCategory {
   final String title;
@@ -311,9 +313,15 @@ class _DonationListScreenState extends ConsumerState<DonationListScreen> {
                       _buildBackButton(),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          'Set up Autopay',
-                          style: kSectionTitleSB,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FeatureTourSpot(
+                            tour: JamiatFeatureTours.autopaySetup,
+                            child: Text(
+                              'Set up Autopay',
+                              style: kSectionTitleSB,
+                            ),
+                          ),
                         ),
                       ),
                     ],
